@@ -1,0 +1,17 @@
+{
+  "name": "ai-chatbox",
+  "version": "1.0.0",
+  "description": "A simple AI chatbox powered by OpenAI",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "dotenv": "^16.0.3",
+    "openai": "^4.0.0",
+    "express-session": "^1.17.3",
+    "bcryptjs": "^2.4.3"
+  }
+}

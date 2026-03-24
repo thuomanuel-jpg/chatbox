@@ -1,0 +1,1021 @@
+// DOM Elements
+const loginPage = document.getElementById('loginPage');
+const chatPage = document.getElementById('chatPage');
+const dashboardPage = document.getElementById('dashboardPage');
+const roleSelection = document.getElementById('roleSelection');
+const loginForm = document.getElementById('loginForm');
+const loginError = document.getElementById('loginError');
+const username = document.getElementById('username');
+const password = document.getElementById('password');
+const credentialsForm = document.getElementById('credentialsForm');
+const credentialsDisplay = document.getElementById('credentialsDisplay');
+const credentialsContent = document.getElementById('credentialsContent');
+const selectedRoleText = document.getElementById('selectedRoleText');
+const adminRoleBtn = document.getElementById('adminRoleBtn');
+const userRoleBtn = document.getElementById('userRoleBtn');
+const backBtn = document.getElementById('backBtn');
+
+// Dashboard elements
+const dashboardSidebar = document.querySelector('.dashboard-sidebar');
+const newChatBtn = document.getElementById('newChatBtn');
+const historyBtn = document.getElementById('historyBtn');
+const settingsBtn = document.getElementById('settingsBtn');
+const adminPanelBtn = document.getElementById('adminPanelBtn');
+const dashboardLogoutBtn = document.getElementById('dashboardLogoutBtn');
+const welcomeSection = document.getElementById('welcomeSection');
+const chatSection = document.getElementById('chatSection');
+const historySection = document.getElementById('historySection');
+const settingsSection = document.getElementById('settingsSection');
+const startChatBtn = document.getElementById('startChatBtn');
+const closeChatBtn = document.getElementById('closeChatBtn');
+const welcomeName = document.getElementById('welcomeName');
+const sidebarUserName = document.getElementById('sidebarUserName');
+const sidebarUserRole = document.getElementById('sidebarUserRole');
+const userInitial = document.getElementById('userInitial');
+const settingsUsername = document.getElementById('settingsUsername');
+const settingsRole = document.getElementById('settingsRole');
+
+// Chat elements
+const userInputDashboard = document.getElementById('userInputDashboard');
+const sendBtnDashboard = document.getElementById('sendBtnDashboard');
+const chatboxDashboard = document.getElementById('chatboxDashboard');
+const historyContent = document.getElementById('historyContent');
+
+// Old chat page elements
+const userInput = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const chatbox = document.getElementById('chatbox');
+const resetBtn = document.getElementById('resetBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const adminBtn = document.getElementById('adminBtn');
+const adminModal = document.getElementById('adminModal');
+const closeAdminModal = document.getElementById('closeAdminModal');
+const usersList = document.getElementById('usersList');
+const userName = document.getElementById('userName');
+const userRole = document.getElementById('userRole');
+
+let currentUser = null;
+let selectedRole = null;
+
+// Get page title element
+const pageTitle = document.getElementById('pageTitle');
+const switchAccountBtn = document.getElementById('switchAccountBtn');
+const loginBtn = document.getElementById('loginBtn');
+const clearChatBtn = document.getElementById('clearChatBtn');
+const loginModal = document.getElementById('loginModal');
+const closeLoginModalBtn = document.getElementById('closeLoginModalBtn');
+const closeLoginModalBtn2 = document.getElementById('closeLoginModalBtn2');
+const roleSelectionModal = document.getElementById('roleSelectionModal');
+const loginFormModal = document.getElementById('loginFormModal');
+const adminRoleModalBtn = document.getElementById('adminRoleModalBtn');
+const userRoleModalBtn = document.getElementById('userRoleModalBtn');
+const backToRoleBtn = document.getElementById('backToRoleBtn');
+const credentialsFormModal = document.getElementById('credentialsFormModal');
+const usernameModal = document.getElementById('usernameModal');
+const passwordModal = document.getElementById('passwordModal');
+const loginErrorModal = document.getElementById('loginErrorModal');
+const selectedRoleTextModal = document.getElementById('selectedRoleTextModal');
+const credentialsContentModal = document.getElementById('credentialsContentModal');
+
+// Registration elements (main)
+const showRegisterLink = document.getElementById('showRegisterLink');
+const registerForm = document.getElementById('registerForm');
+const registrationForm = document.getElementById('registrationForm');
+const regName = document.getElementById('regName');
+const regUsername = document.getElementById('regUsername');
+const regPassword = document.getElementById('regPassword');
+const regRole = document.getElementById('regRole');
+const regAdminSecretGroup = document.getElementById('regAdminSecretGroup');
+const regAdminSecret = document.getElementById('regAdminSecret');
+const registerSubmitBtn = document.getElementById('registerSubmitBtn');
+const registerCancelBtn = document.getElementById('registerCancelBtn');
+const registerError = document.getElementById('registerError');
+
+// Registration elements (modal)
+const registerFormModal = document.getElementById('registerFormModal');
+const registrationFormModal = document.getElementById('registrationFormModal');
+const regNameModal = document.getElementById('regNameModal');
+const regUsernameModal = document.getElementById('regUsernameModal');
+const regPasswordModal = document.getElementById('regPasswordModal');
+const regRoleModal = document.getElementById('regRoleModal');
+const regAdminSecretGroupModal = document.getElementById('regAdminSecretGroupModal');
+const regAdminSecretModal = document.getElementById('regAdminSecretModal');
+const registerSubmitModal = document.getElementById('registerSubmitModal');
+const registerCancelModal = document.getElementById('registerCancelModal');
+const registerErrorModal = document.getElementById('registerErrorModal');
+
+// Check if user is already logged in
+window.addEventListener('DOMContentLoaded', async () => {
+  // TEMPORARY: Bypass login for development
+  const user = await checkAuthentication();
+  if (user) {
+    currentUser = user;
+    updateDashboardForLoggedInUser(user);
+  } else {
+    // Auto-login with admin user for development
+    currentUser = { id: 1, username: 'admin', role: 'admin', name: 'Admin User' };
+    updateDashboardForLoggedInUser(currentUser);
+  }
+  dashboardPage.style.display = 'flex';
+});
+
+// Role selection
+adminRoleBtn.addEventListener('click', () => {
+  selectRole('admin');
+});
+
+userRoleBtn.addEventListener('click', () => {
+  selectRole('user');
+});
+
+// Back button
+backBtn.addEventListener('click', () => {
+  showRoleSelection();
+});
+
+// Credentials form submission
+credentialsForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await handleLogin();
+});
+
+// Modal login button
+loginBtn.addEventListener('click', () => {
+  openLoginModal();
+});
+
+// Modal close buttons
+closeLoginModalBtn.addEventListener('click', () => {
+  closeLoginModal();
+});
+
+closeLoginModalBtn2.addEventListener('click', () => {
+  closeLoginModal();
+});
+
+// Modal role selection
+adminRoleModalBtn.addEventListener('click', () => {
+  selectRoleModal('admin');
+});
+
+userRoleModalBtn.addEventListener('click', () => {
+  selectRoleModal('user');
+});
+
+// Modal back button
+backToRoleBtn.addEventListener('click', () => {
+  showRoleSelectionModal();
+});
+
+// Modal credentials form submission
+credentialsFormModal.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  await handleLoginModal();
+});
+
+// Modal close when clicking outside
+loginModal.addEventListener('click', (e) => {
+  if (e.target === loginModal) {
+    closeLoginModal();
+  }
+});
+
+// Clear chat button on dashboard
+clearChatBtn.addEventListener('click', async () => {
+  if (!currentUser) {
+    alert('Please login first to use this feature');
+    return;
+  }
+  try {
+    await fetch('/api/reset', { method: 'POST', credentials: 'include' });
+    chatboxDashboard.innerHTML =
+      '<div class="message bot-message"><p>Hello! I\'m your AI assistant. How can I help you today?</p></div>';
+    userInputDashboard.value = '';
+    userInputDashboard.focus();
+  } catch (error) {
+    console.error('Error clearing chat:', error);
+  }
+});
+
+// Logout
+logoutBtn.addEventListener('click', async () => {
+  await handleLogout();
+});
+
+// Dashboard logout
+dashboardLogoutBtn.addEventListener('click', async () => {
+  await handleLogout();
+});
+
+// Dashboard navigation
+newChatBtn.addEventListener('click', () => {
+  showDashboardSection('chat');
+});
+
+historyBtn.addEventListener('click', () => {
+  showDashboardSection('history');
+});
+
+settingsBtn.addEventListener('click', () => {
+  showDashboardSection('settings');
+});
+
+adminPanelBtn.addEventListener('click', () => {
+  showDashboardSection('admin');
+});
+
+// Chat in dashboard
+sendBtnDashboard.addEventListener('click', sendMessageDashboard);
+userInputDashboard.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessageDashboard();
+  }
+});
+
+startChatBtn.addEventListener('click', () => {
+  showDashboardSection('chat');
+});
+
+closeChatBtn.addEventListener('click', () => {
+  showDashboardSection('welcome');
+});
+
+// Switch account button
+switchAccountBtn.addEventListener('click', async () => {
+  await handleLogout();
+});
+
+// Chat functionality
+sendBtn.addEventListener('click', sendMessage);
+userInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+// Admin panel
+adminBtn.addEventListener('click', () => {
+  adminModal.style.display = 'flex';
+  loadAdminData();
+});
+
+closeAdminModal.addEventListener('click', () => {
+  adminModal.style.display = 'none';
+});
+
+adminModal.addEventListener('click', (e) => {
+  if (e.target === adminModal) {
+    adminModal.style.display = 'none';
+  }
+});
+
+resetBtn.addEventListener('click', async () => {
+  try {
+    await fetch('/api/reset', { method: 'POST', credentials: 'include' });
+    chatbox.innerHTML =
+      '<div class="message bot-message"><p>Hello! I\'m your AI assistant. How can I help you today?</p></div>';
+    userInput.value = '';
+    userInput.focus();
+  } catch (error) {
+    console.error('Error resetting chat:', error);
+  }
+});
+
+// Functions
+function selectRole(role) {
+  selectedRole = role;
+  
+  if (role === 'admin') {
+    selectedRoleText.textContent = 'Enter your admin credentials';
+    credentialsContent.innerHTML = '<div class="credential-item"><strong>Admin:</strong> admin / admin123</div>';
+  } else {
+    selectedRoleText.textContent = 'Enter your user credentials';
+    credentialsContent.innerHTML = '<div class="credential-item"><strong>User:</strong> user / user123</div>';
+  }
+  
+  showLoginForm();
+}
+
+function selectRoleModal(role) {
+  selectedRole = role;
+  
+  if (role === 'admin') {
+    selectedRoleTextModal.textContent = 'Enter your admin credentials';
+    credentialsContentModal.innerHTML = '<div class="credential-item"><strong>Admin:</strong> admin / admin123</div>';
+  } else {
+    selectedRoleTextModal.textContent = 'Enter your user credentials';
+    credentialsContentModal.innerHTML = '<div class="credential-item"><strong>User:</strong> user / user123</div>';
+  }
+  
+  showLoginFormModal();
+}
+
+function showLoginForm() {
+  roleSelection.style.display = 'none';
+  loginForm.style.display = 'block';
+  username.focus();
+  loginError.textContent = '';
+}
+
+function showLoginFormModal() {
+  roleSelectionModal.style.display = 'none';
+  loginFormModal.style.display = 'block';
+  usernameModal.focus();
+  loginErrorModal.textContent = '';
+}
+
+function showRoleSelection() {
+  roleSelection.style.display = 'block';
+  loginForm.style.display = 'none';
+  username.value = '';
+  password.value = '';
+  loginError.textContent = '';
+  selectedRole = null;
+}
+
+function showRoleSelectionModal() {
+  roleSelectionModal.style.display = 'block';
+  loginFormModal.style.display = 'none';
+  usernameModal.value = '';
+  passwordModal.value = '';
+  loginErrorModal.textContent = '';
+  selectedRole = null;
+}
+
+function openLoginModal() {
+  loginModal.style.display = 'flex';
+  showRoleSelectionModal();
+}
+
+function closeLoginModal() {
+  loginModal.style.display = 'none';
+  showRoleSelectionModal();
+  usernameModal.value = '';
+  passwordModal.value = '';
+  loginErrorModal.textContent = '';
+}
+
+async function checkAuthentication() {
+  try {
+    const response = await fetch('/api/user', { credentials: 'include' });
+    if (response.ok) {
+      const data = await response.json();
+      return data.user;
+    }
+  } catch (error) {
+    console.error('Error checking authentication:', error);
+  }
+  return null;
+}
+
+async function handleLogin() {
+  const usernameValue = username.value.trim();
+  const passwordValue = password.value;
+
+  if (!usernameValue || !passwordValue) {
+    showLoginError('Username and password are required');
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        username: usernameValue,
+        password: passwordValue,
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      showLoginError(error.error || 'Invalid username or password');
+      return;
+    }
+
+    const data = await response.json();
+    currentUser = data.user;
+    
+    try {
+      // Don't call showLoginPage - we're already on dashboard
+      updateDashboardForLoggedInUser(data.user);
+    } catch (uiError) {
+      console.error('UI Error after login:', uiError);
+      showLoginError('Error updating interface: ' + uiError.message);
+      return;
+    }
+  } catch (error) {
+    console.error('Login error:', error);
+    showLoginError('An error occurred. Please try again.');
+  }
+}
+
+async function handleLoginModal() {
+  const usernameValue = usernameModal.value.trim();
+  const passwordValue = passwordModal.value;
+
+  if (!usernameValue || !passwordValue) {
+    showLoginErrorModal('Username and password are required');
+    return;
+  }
+
+  try {
+    const response = await fetch('/api/login', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        username: usernameValue,
+        password: passwordValue,
+      }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      showLoginErrorModal(error.error || 'Invalid username or password');
+      return;
+    }
+
+    const data = await response.json();
+    currentUser = data.user;
+    
+    try {
+      closeLoginModal();
+      updateDashboardForLoggedInUser(data.user);
+    } catch (uiError) {
+      console.error('UI Error after login:', uiError);
+      showLoginErrorModal('Error updating interface: ' + uiError.message);
+      return;
+    }
+  } catch (error) {
+    console.error('Login error:', error);
+    showLoginErrorModal('An error occurred. Please try again.');
+  }
+}
+
+function showLoginErrorModal(message) {
+  loginErrorModal.textContent = message;
+  loginErrorModal.style.display = 'block';
+}
+
+// Registration handlers (main)
+if (showRegisterLink) {
+  showRegisterLink.addEventListener('click', () => {
+    registerForm.style.display = 'block';
+    roleSelection.style.display = 'none';
+    loginForm.style.display = 'none';
+    registerError.textContent = '';
+  });
+}
+
+if (regRole) {
+  regRole.addEventListener('change', () => {
+    regAdminSecretGroup.style.display = regRole.value === 'admin' ? 'block' : 'none';
+  });
+}
+
+if (registrationForm) {
+  registrationForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await handleRegister();
+  });
+}
+
+if (registerCancelBtn) {
+  registerCancelBtn.addEventListener('click', () => {
+    registerForm.style.display = 'none';
+    showRoleSelection();
+    registrationForm.reset();
+    registerError.textContent = '';
+  });
+}
+
+// Registration handlers (modal)
+const backFromRegisterBtn = document.getElementById('backFromRegisterBtn');
+const closeRegisterModalBtn = document.getElementById('closeRegisterModalBtn');
+if (backFromRegisterBtn) {
+  backFromRegisterBtn.addEventListener('click', () => {
+    showRoleSelectionModal();
+    registerFormModal.style.display = 'none';
+  });
+}
+if (closeRegisterModalBtn) {
+  closeRegisterModalBtn.addEventListener('click', () => {
+    closeLoginModal();
+  });
+}
+if (regRoleModal) {
+  regRoleModal.addEventListener('change', () => {
+    regAdminSecretGroupModal.style.display = regRoleModal.value === 'admin' ? 'block' : 'none';
+  });
+}
+if (registrationFormModal) {
+  registrationFormModal.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    await handleRegisterModal();
+  });
+}
+if (registerCancelModal) {
+  registerCancelModal.addEventListener('click', () => {
+    showLoginFormModal();
+    registrationFormModal.reset();
+    registerErrorModal.textContent = '';
+  });
+}
+
+async function handleRegister() {
+  const nameValue = regName.value.trim();
+  const usernameValue = regUsername.value.trim();
+  const passwordValue = regPassword.value;
+  const roleValue = regRole.value;
+  const adminSecretValue = regAdminSecret.value;
+
+  if (!nameValue || !usernameValue || !passwordValue) {
+    registerError.textContent = 'Name, username and password are required';
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: nameValue, username: usernameValue, password: passwordValue, role: roleValue, adminSecret: adminSecretValue })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      registerError.textContent = err.error || 'Failed to register';
+      return;
+    }
+
+    const data = await res.json();
+    currentUser = data.user;
+    registerForm.style.display = 'none';
+    registrationForm.reset();
+    updateDashboardForLoggedInUser(currentUser);
+  } catch (error) {
+    console.error('Register error:', error);
+    registerError.textContent = 'An error occurred while registering';
+  }
+}
+
+async function handleRegisterModal() {
+  const nameValue = regNameModal.value.trim();
+  const usernameValue = regUsernameModal.value.trim();
+  const passwordValue = regPasswordModal.value;
+  const roleValue = regRoleModal.value;
+  const adminSecretValue = regAdminSecretModal.value;
+
+  if (!nameValue || !usernameValue || !passwordValue) {
+    registerErrorModal.textContent = 'Name, username and password are required';
+    return;
+  }
+
+  try {
+    const res = await fetch('/api/register', {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: nameValue, username: usernameValue, password: passwordValue, role: roleValue, adminSecret: adminSecretValue })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      registerErrorModal.textContent = err.error || 'Failed to register';
+      return;
+    }
+
+    const data = await res.json();
+    currentUser = data.user;
+    closeLoginModal();
+    registrationFormModal.reset();
+    updateDashboardForLoggedInUser(currentUser);
+  } catch (error) {
+    console.error('Register modal error:', error);
+    registerErrorModal.textContent = 'An error occurred while registering';
+  }
+}
+
+async function handleLogout() {
+  try {
+    await fetch('/api/logout', { method: 'POST', credentials: 'include' });
+    currentUser = null;
+    updateDashboardForLoggedOutUser();
+    credentialsForm.reset();
+    credentialsFormModal.reset();
+    loginError.textContent = '';
+    loginErrorModal.textContent = '';
+  } catch (error) {
+    console.error('Logout error:', error);
+  }
+}
+
+function showLoginPage() {
+  loginPage.style.display = 'flex';
+  chatPage.style.display = 'none';
+  showRoleSelection();
+}
+
+function showChatPage(user) {
+  loginPage.style.display = 'none';
+  chatPage.style.display = 'none';
+  dashboardPage.style.display = 'flex';
+  
+  // Set user info on sidebar
+  sidebarUserName.textContent = user.name;
+  sidebarUserRole.textContent = user.role;
+  welcomeName.textContent = user.name.split(' ')[0];
+  settingsUsername.textContent = user.username;
+  settingsRole.textContent = user.role;
+  
+  // Set user avatar initial
+  const initial = user.name.charAt(0).toUpperCase();
+  userInitial.textContent = initial;
+  
+  // Show admin panel button if admin
+  if (user.role === 'admin') {
+    adminPanelBtn.style.display = 'flex';
+  } else {
+    adminPanelBtn.style.display = 'none';
+  }
+  
+  // Show welcome section
+  showDashboardSection('welcome');
+}
+
+function updateDashboardForLoggedInUser(user) {
+  try {
+    // Show sidebar
+    if (!dashboardSidebar) console.warn('dashboardSidebar is null');
+    if (dashboardSidebar) dashboardSidebar.style.display = 'flex';
+    
+    // Update top bar
+    if (!pageTitle) console.warn('pageTitle is null');
+    if (pageTitle) pageTitle.textContent = 'AI Assistant';
+    
+    if (!loginBtn) console.warn('loginBtn is null');
+    if (loginBtn) loginBtn.style.display = 'none';
+    
+    if (!switchAccountBtn) console.warn('switchAccountBtn is null');
+    if (switchAccountBtn) switchAccountBtn.style.display = 'block';
+    
+    if (!clearChatBtn) console.warn('clearChatBtn is null');
+    if (clearChatBtn) clearChatBtn.style.display = 'block';
+    
+    // Set user info on sidebar
+    if (!welcomeName) console.warn('welcomeName is null');
+    if (welcomeName) welcomeName.textContent = user.name;
+    
+    if (!sidebarUserName) console.warn('sidebarUserName is null');
+    if (sidebarUserName) sidebarUserName.textContent = user.name;
+    
+    if (!sidebarUserRole) console.warn('sidebarUserRole is null');
+    if (sidebarUserRole) sidebarUserRole.textContent = user.role;
+    
+    if (!settingsUsername) console.warn('settingsUsername is null');
+    if (settingsUsername) settingsUsername.textContent = user.username;
+    
+    if (!settingsRole) console.warn('settingsRole is null');
+    if (settingsRole) settingsRole.textContent = user.role;
+    
+    const initial = user.name.charAt(0).toUpperCase();
+    if (!userInitial) console.warn('userInitial is null');
+    if (userInitial) userInitial.textContent = initial;
+    
+    if (user.role === 'admin') {
+      if (!adminPanelBtn) console.warn('adminPanelBtn is null');
+      if (adminPanelBtn) adminPanelBtn.style.display = 'flex';
+    } else {
+      if (!adminPanelBtn) console.warn('adminPanelBtn is null');
+      if (adminPanelBtn) adminPanelBtn.style.display = 'none';
+    }
+    
+    showDashboardSection('welcome');
+  } catch (error) {
+    console.error('Error in updateDashboardForLoggedInUser:', error);
+    throw error;
+  }
+}
+
+function updateDashboardForLoggedOutUser() {
+  // Hide sidebar
+  if (dashboardSidebar) dashboardSidebar.style.display = 'none';
+  
+  // Update top bar
+  if (pageTitle) pageTitle.textContent = 'AI Assistant';
+  if (loginBtn) loginBtn.style.display = 'block';
+  if (switchAccountBtn) switchAccountBtn.style.display = 'none';
+  if (clearChatBtn) clearChatBtn.style.display = 'none';
+  
+  // Reset chat
+  if (chatboxDashboard) chatboxDashboard.innerHTML = '<div class="message bot-message"><p>Hello! I\'m your AI assistant. How can I help you today?</p></div>';
+  if (userInputDashboard) userInputDashboard.value = '';
+  
+  // Set welcome name and show welcome section
+  if (welcomeName) welcomeName.textContent = 'Guest';
+  showDashboardSection('welcome');
+}
+
+function showLoginError(message) {
+  loginError.textContent = message;
+  loginError.style.display = 'block';
+}
+
+async function sendMessage() {
+  const message = userInput.value.trim();
+
+  if (!message) return;
+
+  // Display user message
+  displayMessage(message, 'user');
+  userInput.value = '';
+  sendBtn.disabled = true;
+
+  // Show loading state
+  const loadingDiv = document.createElement('div');
+  loadingDiv.className = 'message bot-message';
+  loadingDiv.innerHTML = '<p class="loading">AI is thinking...</p>';
+  chatbox.appendChild(loadingDiv);
+  scrollToBottom();
+
+  try {
+    // Send message to server
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message }),
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        showLoginError('Session expired. Please login again.');
+        await handleLogout();
+        return;
+      }
+      throw new Error('Failed to get response');
+    }
+
+    const data = await response.json();
+    const reply = data.reply;
+
+    // Remove loading message
+    loadingDiv.remove();
+
+    // Display bot message
+    displayMessage(reply, 'bot');
+  } catch (error) {
+    console.error('Error:', error);
+    loadingDiv.innerHTML =
+      '<p class="loading">Sorry, something went wrong. Please try again.</p>';
+  } finally {
+    sendBtn.disabled = false;
+    userInput.focus();
+  }
+}
+
+function displayMessage(message, sender, container = chatboxDashboard) {
+  const messageDiv = document.createElement('div');
+  messageDiv.className = `message ${sender}-message`;
+
+  const messageParagraph = document.createElement('p');
+  messageParagraph.textContent = message;
+
+  messageDiv.appendChild(messageParagraph);
+  container.appendChild(messageDiv);
+
+  scrollToBottom(container);
+}
+
+function scrollToBottom(container) {
+  container.scrollTop = container.scrollHeight;
+}
+
+async function loadAdminData() {
+  try {
+    const response = await fetch('/api/admin/users', { credentials: 'include' });
+    if (!response.ok) {
+      throw new Error('Failed to load users');
+    }
+
+    const data = await response.json();
+    displayUsers(data.users);
+  } catch (error) {
+    console.error('Error loading admin data:', error);
+    usersList.innerHTML = '<p class="error">Failed to load users</p>';
+  }
+}
+
+function displayUsers(users) {
+  usersList.innerHTML = '';
+
+  users.forEach(user => {
+    const userItem = document.createElement('div');
+    userItem.className = 'user-item';
+    userItem.innerHTML = `
+      <div class="user-info">
+        <strong>${user.name}</strong>
+        <span class="user-username">@${user.username}</span>
+        <span class="user-role-badge">${user.role}</span>
+      </div>
+      <div class="user-actions">
+        <button class="view-history-btn" data-user-id="${user.id}">View History</button>
+      </div>
+    `;
+
+    userItem.querySelector('.view-history-btn').addEventListener('click', () => {
+      viewUserHistory(user.id, user.name);
+    });
+
+    usersList.appendChild(userItem);
+  });
+}
+
+async function viewUserHistory(userId, userName) {
+  try {
+    const response = await fetch(`/api/admin/history/${userId}`, { credentials: 'include' });
+    if (!response.ok) {
+      throw new Error('Failed to load history');
+    }
+
+    const data = await response.json();
+    displayUserHistory(userName, data.history);
+  } catch (error) {
+    console.error('Error loading user history:', error);
+    alert('Failed to load user history');
+  }
+}
+
+function displayUserHistory(userName, history) {
+  const historyModal = document.createElement('div');
+  historyModal.className = 'modal';
+  historyModal.style.display = 'flex';
+  historyModal.innerHTML = `
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>${userName}'s Conversation History</h2>
+        <button class="close-btn" onclick="this.closest('.modal').remove()">&times;</button>
+      </div>
+      <div class="modal-body history-body">
+        ${history.length === 0 ? '<p>No conversation history</p>' : ''}
+        ${history.map(msg => `
+          <div class="history-message ${msg.role}-history">
+            <strong>${msg.role === 'user' ? 'User' : 'Assistant'}:</strong>
+            <p>${msg.content}</p>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.body.appendChild(historyModal);
+  historyModal.addEventListener('click', (e) => {
+    if (e.target === historyModal) {
+      historyModal.remove();
+    }
+  });
+}
+
+// Dashboard functions
+function showDashboardSection(section) {
+  // Hide all sections by removing active class
+  if (welcomeSection) welcomeSection.classList.remove('active');
+  if (chatSection) chatSection.classList.remove('active');
+  if (historySection) historySection.classList.remove('active');
+  if (settingsSection) settingsSection.classList.remove('active');
+
+  // Remove active class from all buttons
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+  // Show selected section and highlight button
+  switch(section) {
+    case 'welcome':
+      if (welcomeSection) welcomeSection.classList.add('active');
+      if (pageTitle) pageTitle.textContent = 'Welcome to AI Assistant';
+      break;
+    case 'chat':
+      if (chatSection) chatSection.classList.add('active');
+      if (newChatBtn) newChatBtn.classList.add('active');
+      if (pageTitle) pageTitle.textContent = 'Chat with AI';
+      if (userInputDashboard) userInputDashboard.focus();
+      break;
+    case 'history':
+      if (historySection) historySection.classList.add('active');
+      if (historyBtn) historyBtn.classList.add('active');
+      if (pageTitle) pageTitle.textContent = 'Conversation History';
+      loadUserHistory();
+      break;
+    case 'settings':
+      if (settingsSection) settingsSection.classList.add('active');
+      if (settingsBtn) settingsBtn.classList.add('active');
+      if (pageTitle) pageTitle.textContent = 'Settings';
+      break;
+    case 'admin':
+      if (adminPanelBtn) adminPanelBtn.classList.add('active');
+      if (pageTitle) pageTitle.textContent = 'Admin Panel';
+      if (adminModal) adminModal.style.display = 'flex';
+      loadAdminData();
+      break;
+  }
+}
+
+async function loadUserHistory() {
+  try {
+    // For now, we'll display the user's conversation from the server
+    historyContent.innerHTML = '<p class="loading">Loading history...</p>';
+    
+    // Get current conversation history from server
+    const response = await fetch(`/api/admin/history/${currentUser.id}`, { credentials: 'include' });
+    if (!response.ok) {
+      throw new Error('Failed to load history');
+    }
+
+    const data = await response.json();
+    const history = data.history;
+
+    if (history.length === 0) {
+      historyContent.innerHTML = '<p class="empty-state">No conversation history yet. Start a new chat to begin!</p>';
+    } else {
+      historyContent.innerHTML = history.map(msg => `
+        <div class="history-item ${msg.role}">
+          <div class="history-timestamp">${msg.role === 'user' ? 'You' : 'Assistant'}</div>
+          <p>${msg.content}</p>
+        </div>
+      `).join('');
+    }
+  } catch (error) {
+    console.error('Error loading history:', error);
+    historyContent.innerHTML = '<p class="error">Failed to load history</p>';
+  }
+}
+
+async function sendMessageDashboard() {
+  if (!currentUser) {
+    alert('Please login first to use chat');
+    userInputDashboard.value = '';
+    openLoginModal();
+    return;
+  }
+
+  const message = userInputDashboard.value.trim();
+
+  if (!message) return;
+
+  // Display user message
+  displayMessage(message, 'user', chatboxDashboard);
+  userInputDashboard.value = '';
+  sendBtnDashboard.disabled = true;
+
+  // Show loading state
+  const loadingDiv = document.createElement('div');
+  loadingDiv.className = 'message bot-message';
+  loadingDiv.innerHTML = '<p class="loading">AI is thinking...</p>';
+  chatboxDashboard.appendChild(loadingDiv);
+  scrollToBottom(chatboxDashboard);
+
+  try {
+    // Send message to server
+    const response = await fetch('/api/chat', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ message }),
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        await handleLogout();
+        return;
+      }
+      throw new Error('Failed to get response');
+    }
+
+    const data = await response.json();
+    const reply = data.reply;
+
+    // Remove loading message
+    loadingDiv.remove();
+
+    // Display bot message
+    displayMessage(reply, 'bot', chatboxDashboard);
+  } catch (error) {
+    console.error('Error:', error);
+    loadingDiv.innerHTML =
+      '<p class="loading">Sorry, something went wrong. Please try again.</p>';
+  } finally {
+    sendBtnDashboard.disabled = false;
+    userInputDashboard.focus();
+  }
+}
